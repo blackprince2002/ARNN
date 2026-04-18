@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+
+# PyTorch model weights (large files)
+*.pth
+*.pt
+*.ckpt
+*.pkl
+
+# Archives
+*.tar.gz
+*.zip
+
+# Data (large datasets - all excluded)
+data/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node / React
+react-app/node_modules/
+react-app/build/
+react-app/.env.local
+react-app/.env.development.local
+react-app/.env.test.local
+react-app/.env.production.local
+react-app/npm-debug.log*
+react-app/yarn-debug.log*
+react-app/yarn-error.log*
+
+# IDE
+.vscode/
+.idea/
+
+# LaTeX build artifacts
+matlab_simulation/*.aux
+matlab_simulation/*.fdb_latexmk
+matlab_simulation/*.fls
+matlab_simulation/*.log
+matlab_simulation/*.out
+matlab_simulation/*.toc
+matlab_simulation/*.synctex.gz
+
+# Misc
+*.log
+uploads/

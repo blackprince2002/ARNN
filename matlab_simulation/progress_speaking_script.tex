@@ -1,0 +1,439 @@
+% ARNN Progress Presentation Speaking Script - LaTeX Document
+\documentclass[11pt,a4paper]{article}
+
+% Packages
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+% Colors
+\definecolor{slidecolor}{RGB}{0,102,204}
+\definecolor{keypoint}{RGB}{204,0,0}
+\definecolor{transition}{RGB}{0,128,0}
+
+% Custom boxes
+\newtcolorbox{slidebox}[1]{
+  colback=slidecolor!5,
+  colframe=slidecolor,
+  fonttitle=\bfseries\large,
+  title=#1
+}
+
+\newtcolorbox{qabox}[1]{
+  colback=orange!5,
+  colframe=orange,
+  fonttitle=\bfseries,
+  title=#1
+}
+
+\newtcolorbox{tipbox}{
+  colback=green!5,
+  colframe=green!60!black,
+  fonttitle=\bfseries,
+  title=PRESENTATION TIPS
+}
+
+% Header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{ARNN Progress Presentation Speaking Script}
+\rhead{\thepage}
+\cfoot{March 28, 2026}
+
+% Title formatting
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{slidecolor}}{\thesection}{1em}{}
+
+% Document
+\begin{document}
+
+% Title page
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Huge\bfseries ARNN Progress Presentation\\[0.5cm] Speaking Script\par}
+\vspace{1cm}
+{\LARGE Acoustic Resonant Neural Networks\par}
+\vspace{0.5cm}
+{\large Wave Physics for Audio Classification\par}
+\vspace{2cm}
+{\Large Progress Report\\[0.3cm]
+15 Slides --- 18-20 Minutes\par}
+\vspace{2cm}
+{\large Date: March 28, 2026\par}
+\vfill
+{\large Total Duration: 18-20 minutes + 5-10 minutes Q\&A\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ====================================
+\section{Slide-by-Slide Script}
+% ====================================
+
+% SLIDE 1
+\begin{slidebox}{SLIDE 1: Title (30 seconds)}
+
+\subsection*{SAY:}
+``Good morning/afternoon. Today I'm presenting my progress on Acoustic Resonant Neural Networks, or ARNN. This is a novel approach to audio classification that uses wave physics instead of conventional neural network architectures.''
+
+\end{slidebox}
+
+\vspace{0.3cm}
+
+% SLIDE 2
+\begin{slidebox}{SLIDE 2: What is ARNN? (2 minutes)}
+
+\subsection*{SAY:}
+``So what exactly is ARNN? The core idea is simple but powerful.
+
+Unlike CNNs or RNNs, ARNN processes audio through the actual wave equation—the same physics that governs sound propagation in nature. Audio signals propagate through learnable resonant cavities, and we extract features through wave dynamics.
+
+\textbf{[Point to equation]} This is the wave equation—the mathematical foundation. Every acoustic phenomenon obeys this.
+
+The key advantage: audio IS a wave phenomenon. Physics provides structure—propagation, interference, resonance—all for free. We don't need to learn these from millions of training examples. The architecture is interpretable because every parameter has physical meaning.''
+
+\end{slidebox}
+
+\vspace{0.3cm}
+
+% SLIDE 3
+\begin{slidebox}{SLIDE 3: ARNN vs CNN/RNN (1.5 minutes)}
+
+\subsection*{SAY:}
+``Let me compare ARNN to traditional approaches.
+
+\textbf{[Point to table]} CNNs use convolutions, RNNs use gating mechanisms. ARNN uses the wave equation directly. Traditional methods aren't physics-based—ARNN is. They have low interpretability—ARNN has high interpretability because we can inspect the learned wave velocities and resonant frequencies.
+
+The key insight: audio signals naturally obey wave physics. So why force neural networks to learn propagation, interference, and resonance from scratch? Physics gives us these for free.''
+
+\end{slidebox}
+
+\vspace{0.3cm}
+
+% SLIDE 4
+\begin{slidebox}{SLIDE 4: Architecture Pipeline (1.5 minutes)}
+
+\subsection*{SAY:}
+``Here's the complete ARNN pipeline from raw audio to classification.
+
+\textbf{[Point to diagram, top to bottom]}
+We start with raw audio—8 kilohertz, 1 second recordings.
+
+First, pre-emphasis filter to boost high frequencies, helping with consonant detection.
+
+Then the core: ARNN blocks—these contain the wave physics. Multiple blocks stacked for deeper processing.
+
+Pooling to aggregate wave energy across time.
+
+Finally, a simple classifier that maps to output classes.
+
+The magic happens in those ARNN blocks.''
+
+\end{slidebox}
+
+\newpage
+
+% SLIDE 5
+\begin{slidebox}{SLIDE 5: Three Novel Components (2 minutes)}
+
+\subsection*{SAY:}
+``Each ARNN block has three novel components.
+
+\textbf{Wave Operator:} This solves the wave equation using finite differences—like simulating how sound propagates. We learn the wave velocity 'c' and damping 'gamma' for each channel.
+
+\textbf{Resonant Cavity:} This models acoustic resonance—like how a musical instrument's body amplifies certain frequencies. We do FFT filtering with Lorentzian peaks. The network learns which frequencies to resonate at—f-zero—and how sharp those resonances are—the Q factor.
+
+\textbf{Harmonic Mixer:} This mixes information across frequency channels using a learnable matrix, with tanh nonlinearity for modeling saturation effects.
+
+\textbf{[Point to block equation]} One ARNN block chains these three: Wave Operator feeds into Resonant Cavity, which feeds into Harmonic Mixer. Stack multiple blocks for deep processing.''
+
+\end{slidebox}
+
+\vspace{0.3cm}
+
+% SLIDE 6
+\begin{slidebox}{SLIDE 6: Full-Stack Implementation (2 minutes)}
+
+\subsection*{SAY:}
+``We've built a complete end-to-end system.
+
+\textbf{Technology stack:} React frontend with a modern glassmorphism UI. Flask backend serving the REST API. PyTorch models running on GPU. Web Audio API for browser microphone capture.
+
+\textbf{The workflow:} Users create datasets, record samples directly in the browser, configure and train models with custom hyperparameters, test the results, and run live inference.
+
+\textbf{Audio pipeline:} Browser captures at 44.1 kilohertz, we downsample to 8 kilohertz for efficiency, apply pre-emphasis, trim silence, and normalize to exactly 8000 samples—one second of audio.
+
+\textbf{Training:} Running on an NVIDIA RTX 3050 GPU with Adam optimizer, cosine learning rate schedule, mild data augmentation, and early stopping to prevent overfitting.''
+
+\end{slidebox}
+
+\vspace{0.3cm}
+
+% SLIDE 7
+\begin{slidebox}{SLIDE 7: Model Variants (1.5 minutes)}
+
+\subsection*{SAY:}
+``We've implemented two model variants.
+
+\textbf{[Point to table]} ARNN-Tiny: 32 channels, 2 blocks, 3 wave steps per block, 4 resonance modes. Total: 1.55 million parameters.
+
+ARNN-Small: 64 channels, 3 blocks, 5 wave steps, 8 resonance modes. Total: 4.64 million parameters.
+
+Both use the same classifier structure: 128 to 64 to output classes.
+
+\textbf{Parameter breakdown:} The Wave Operator has velocities and damping. Resonant Cavity has frequencies and Q-factors. Harmonic Mixer has the mixing matrix. And interestingly, LayerNorm—the normalization layers—actually contain the largest share of parameters because they're applied to the full wave field.''
+
+\end{slidebox}
+
+\newpage
+
+% SLIDE 8
+\begin{slidebox}{SLIDE 8: Training Configuration (1 minute)}
+
+\subsection*{SAY:}
+``Our training setup.
+
+\textbf{Audio side:} 8 kilohertz sample rate, 8000 samples per input—exactly 1 second. No browser audio processing—we disable echo cancellation, noise suppression, everything. Raw waveform input.
+
+\textbf{Augmentation:} Very mild. Just amplitude scaling plus-minus 20 percent, and light Gaussian noise. We keep it minimal to preserve the wave structure.
+
+\textbf{Hyperparameters:} Adam optimizer, learning rate 0.001 with cosine annealing schedule. Batch size 8. 85-15 train-test split. And crucially, early stopping with patience 15 to prevent overfitting.''
+
+\end{slidebox}
+
+\vspace{0.3cm}
+
+% SLIDE 9
+\begin{slidebox}{SLIDE 9: Current Results (1.5 minutes)}
+
+\subsection*{SAY:}
+``Here are our current results on 4-class digit recognition—the digits 1, 2, 3, and 4.
+
+\textbf{[Point to table]} With 320 training samples, ARNN-Tiny achieves 87\% train accuracy but 54\% test accuracy. ARNN-Small gets 70\% train and also 54\% test.
+
+\textbf{[Point to Good News]} The good news: high train accuracy—85 to 98 percent across experiments. This proves the model CAN learn from raw waveforms. The architecture works.
+
+\textbf{[Point to Challenge]} The challenge: test accuracy plateaus at 54\%. This tells us we need more diverse training data, not a bigger model.''
+
+\end{slidebox}
+
+\vspace{0.3cm}
+
+% SLIDE 10
+\begin{slidebox}{SLIDE 10: Analysis (2 minutes)}
+
+\subsection*{SAY:}
+``Why 54\% test accuracy? We did a thorough root cause analysis.
+
+\textbf{The answer:} Limited data diversity.
+
+\textbf{[Point to left column]} All our recordings: same speaker—me. Same microphone. Same room environment. Same recording session—I recorded all 320 samples in one sitting.
+
+The model isn't learning speech content—it's learning recording artifacts. The background noise pattern, the microphone frequency response, the room acoustics.
+
+\textbf{[Point to Evidence]} The evidence: when we doubled from 160 to 320 samples, accuracy didn't improve. But train accuracy is still 85-98\%, proving the architecture works.
+
+\textbf{[Point to block]} The fundamental issue: 8000 input dimensions with only 320 training samples. That's a very high dimensionality-to-data ratio. Diversity matters more than quantity.''
+
+\end{slidebox}
+
+\newpage
+
+% SLIDE 11
+\begin{slidebox}{SLIDE 11: What We've Proven (1.5 minutes)}
+
+\subsection*{SAY:}
+``Despite the accuracy challenge, we've proven several critical things.
+
+\textbf{First:} Wave physics architecture works for audio. This is validation of the entire concept.
+
+\textbf{Second:} ARNN learns from raw waveforms—no spectrograms, no hand-crafted features. Just the raw audio samples.
+
+\textbf{Third:} The system is fully interpretable. We can inspect the learned resonant frequencies, the wave velocities, the Q-factors. Each parameter has clear physical meaning.
+
+\textbf{Fourth:} We have a complete end-to-end system. From browser microphone to trained model to live inference. It's all deployed and working.''
+
+\end{slidebox}
+
+\vspace{0.3cm}
+
+% SLIDE 12
+\begin{slidebox}{SLIDE 12: Next Steps - Immediate (1.5 minutes)}
+
+\subsection*{SAY:}
+``So what's next? Two immediate improvements.
+
+\textbf{First priority: Diverse data collection.} Record across multiple sessions—different days, different times. Vary speaking style—loud, soft, fast, slow. Different acoustic environments. Target at least 150 samples per class from varied conditions.
+
+\textbf{Expected impact:} This should boost accuracy from 54\% to 75-85\%. Based on the analysis, this is the single most impactful improvement.
+
+\textbf{Second: Sub-band decomposition.} Split the audio waveform into frequency bands—like bass, mid, treble—and feed each band as a separate channel to ARNN. This is physics-aligned because it mimics multi-cavity resonant systems. Crucially, it preserves our novelty—it's not conventional feature extraction like MFCCs.''
+
+\end{slidebox}
+
+\vspace{0.3cm}
+
+% SLIDE 13
+\begin{slidebox}{SLIDE 13: Next Steps - Long-term (1 minute)}
+
+\subsection*{SAY:}
+``Longer term, four research directions.
+
+\textbf{One:} ARNN-Large variant—128 channels, 4 blocks—for higher capacity.
+
+\textbf{Two:} CNN baseline comparison. Train a 1D-CNN on the exact same raw waveform input for fair performance comparison.
+
+\textbf{Three:} Public dataset benchmarks. Test on Google Speech Commands—35 classes, 100,000 samples. And UrbanSound8K for environmental sounds.
+
+\textbf{Four:} Interpretability study. Visualize what the network actually learned—plot the resonant frequencies, analyze the wave mode patterns, understand why it works.''
+
+\end{slidebox}
+
+\newpage
+
+% SLIDE 14
+\begin{slidebox}{SLIDE 14: Novel Contributions (1.5 minutes)}
+
+\subsection*{SAY:}
+``What makes ARNN genuinely novel?
+
+\textbf{First:} This is the first audio neural network that uses the wave equation directly—not as inspiration, but as the actual computational operator.
+
+\textbf{Second:} Learnable physical parameters. We're not learning arbitrary convolutional filter weights. We're learning wave velocities, resonant frequencies, quality factors—parameters with real physical meaning.
+
+\textbf{Third:} Full interpretability. After training, we can say 'the network learned that 750 Hertz resonance is critical for distinguishing these classes.' You can't do that with CNN filter weights.
+
+\textbf{Fourth:} This generalizes beyond speech. Any wave domain—optics, electromagnetics, seismic data, EEG, ECG—ARNN provides a template.
+
+\textbf{[Point to block]} The philosophy: Embed domain knowledge directly in the architecture. Don't force networks to learn universal physical laws from scratch.''
+
+\end{slidebox}
+
+\vspace{0.3cm}
+
+% SLIDE 15
+\begin{slidebox}{SLIDE 15: Summary \& Questions (1 minute)}
+
+\subsection*{SAY:}
+``To summarize:
+
+We've built a complete ARNN framework with two variants—1.55 million and 4.64 million parameters.
+
+We've proven that wave physics can classify audio from raw waveforms.
+
+Current accuracy is 54\% on our test set, but we've identified this as a data limitation, not a model limitation.
+
+Next step: diverse data collection, which should push accuracy to 75-85\%.
+
+\textbf{[Pause, then:]}
+
+I'm happy to take questions. Thank you.''
+
+\end{slidebox}
+
+\newpage
+
+% ====================================
+\section{Anticipated Questions \& Answers}
+% ====================================
+
+\begin{qabox}{Q: How does this compare to MFCCs?}
+\subsection*{ANSWER:}
+``MFCCs are fixed transforms—hand-crafted features. ARNN learns which physical properties matter for the specific task. The wave equation operator is fixed physics, but the resonance frequencies adapt. It's learnable physics versus fixed features.''
+\end{qabox}
+
+\vspace{0.3cm}
+
+\begin{qabox}{Q: Why not just collect more data?}
+\subsection*{ANSWER:}
+``Absolutely—that's exactly our next step. But the interesting finding is that we need \textit{diverse} data, not just \textit{more} data. When we doubled from 160 to 320 samples from the same session, we got zero improvement. Physics-based priors help us learn from limited data, but diversity is still essential.''
+\end{qabox}
+
+\vspace{0.3cm}
+
+\begin{qabox}{Q: Can this scale to real-time applications?}
+\subsection*{ANSWER:}
+``Yes. The operations are very efficient—O(N) for the wave operator, O(N log N) for FFT in resonance. On GPU, inference is under 10 milliseconds per second of audio. Definitely real-time capable.''
+\end{qabox}
+
+\vspace{0.3cm}
+
+\begin{qabox}{Q: What about transformers for audio?}
+\subsection*{ANSWER:}
+``Transformers are powerful but require massive data and compute. ARNN targets a different regime—interpretable, efficient, works with smaller datasets. It's about the right tool for the right problem.''
+\end{qabox}
+
+\vspace{0.3cm}
+
+\begin{qabox}{Q: How sensitive is this to the sample rate?}
+\subsection*{ANSWER:}
+``Very important finding. We started at 1 kilohertz—the model saw only noise because the Nyquist limit was 500 Hz, couldn't capture consonants. At 8 kilohertz, accuracy jumped immediately. Sample rate must match the physics of the signal.''
+\end{qabox}
+
+\vspace{0.3cm}
+
+\begin{qabox}{Q: Why early stopping?}
+\subsection*{ANSWER:}
+``We noticed test accuracy peaked around epoch 40-50, then degraded. Classic overfitting. Early stopping with patience 15 keeps the best model, not the final overfitted one. Very effective in our experiments.''
+\end{qabox}
+
+\newpage
+
+% ====================================
+\section{Presentation Tips}
+% ====================================
+
+\begin{tipbox}
+
+\subsection*{Timing Breakdown:}
+\begin{itemize}
+    \item Intro slides (1-3): $\sim$4 min
+    \item Architecture (4-7): $\sim$7 min
+    \item Results \& Analysis (8-11): $\sim$6 min
+    \item Future work (12-13): $\sim$2.5 min
+    \item Contributions \& Summary (14-15): $\sim$2.5 min
+    \item \textbf{Total: $\sim$18-20 minutes}
+\end{itemize}
+
+\subsection*{Delivery:}
+\begin{itemize}
+    \item Speak clearly and at moderate pace
+    \item Make eye contact, don't just read slides
+    \item Point to specific diagrams/tables when referencing
+    \item Pause after key points for emphasis
+    \item Be enthusiastic about the physics—it's the core novelty
+    \item If running long, can compress slides 12-13
+\end{itemize}
+
+\subsection*{Body Language:}
+\begin{itemize}
+    \item Stand confidently
+    \item Use hand gestures to emphasize points
+    \item Move slightly but don't pace
+    \item Smile when appropriate
+\end{itemize}
+
+\subsection*{Backup Points (if time permits):}
+\begin{itemize}
+    \item Glassmorphism UI design took significant effort
+    \item One-click launcher with PowerShell script
+    \item GPU setup challenges and solutions
+    \item Pre-emphasis filter technical details
+\end{itemize}
+
+\end{tipbox}
+
+\vspace{1cm}
+\begin{center}
+\textbf{\Large Good luck with your presentation!}
+\end{center}
+
+\end{document}

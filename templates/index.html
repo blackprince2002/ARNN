@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARNN Voice Command Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .status {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .status.ready {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.listening {
+            background: #fff3cd;
+            color: #856404;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .status.processing {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        #startBtn {
+            background: #28a745;
+            color: white;
+        }
+        
+        #startBtn:hover {
+            background: #218838;
+        }
+        
+        #startBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        #stopBtn {
+            background: #dc3545;
+            color: white;
+        }
+        
+        #stopBtn:hover {
+            background: #c82333;
+        }
+        
+        .result {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .prediction {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .prediction-text {
+            font-size: 4em;
+            font-weight: bold;
+            color: #667eea;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .confidence {
+            font-size: 1.5em;
+            color: #666;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .feature-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .feature-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .feature-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .visualization {
+            margin-top: 20px;
+        }
+        
+        canvas {
+            width: 100%;
+            height: 150px;
+            background: white;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        
+        .info {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        
+        .info h3 {
+            color: #1976D2;
+            margin-bottom: 10px;
+        }
+        
+        .info ul {
+            margin-left: 20px;
+            color: #555;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 10px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎤 ARNN Voice Commands</h1>
+        <p class="subtitle">Physics-Based Audio Classification</p>
+        
+        <div id="status" class="status ready">
+            Ready to listen
+        </div>
+        
+        <div class="controls">
+            <button id="startBtn">Start Listening</button>
+            <button id="stopBtn" style="display:none;">Stop</button>
+        </div>
+        
+        <div id="result" class="result" style="display:none;">
+            <div class="prediction">
+                <div class="prediction-text" id="predictionText">---</div>
+                <div class="confidence" id="confidenceText">Confidence: --</div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">Processing Time</div>
+                    <div class="stat-value" id="processingTime">-- ms</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Total Predictions</div>
+                    <div class="stat-value" id="totalPredictions">0</div>
+                </div>
+            </div>
+            
+            <div class="features" id="featuresDisplay"></div>
+            
+            <div class="visualization">
+                <h3>Waveform</h3>
+                <canvas id="waveformCanvas"></canvas>
+            </div>
+            
+            <div class="visualization">
+                <h3>Resonance Spectrum</h3>
+                <canvas id="resonanceCanvas"></canvas>
+            </div>
+        </div>
+        
+        <div class="info">
+            <h3>How It Works:</h3>
+            <ul>
+                <li><strong>Say "UP"</strong> - Short, high-pitched sound</li>
+                <li><strong>Say "DOWN"</strong> - Longer, low-pitched sound</li>
+                <li>ARNN uses wave physics to analyze acoustic features</li>
+                <li>Processing time: ~2ms (CPU only!)</li>
+                <li>Model size: ~50 parameters vs 10,000+ in CNN</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        let audioContext;
+        let mediaStream;
+        let isListening = false;
+        let totalPredictions = 0;
+        
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const statusDiv = document.getElementById('status');
+        const resultDiv = document.getElementById('result');
+        
+        startBtn.addEventListener('click', startListening);
+        stopBtn.addEventListener('click', stopListening);
+        
+        async function startListening() {
+            try {
+                // Request microphone access
+                mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                isListening = true;
+                startBtn.style.display = 'none';
+                stopBtn.style.display = 'inline-block';
+                statusDiv.textContent = '🎤 Listening... Say "UP" or "DOWN"';
+                statusDiv.className = 'status listening';
+                resultDiv.style.display = 'block';
+                
+                // Start continuous listening
+                listenContinuously();
+                
+            } catch (error) {
+                console.error('Microphone access denied:', error);
+                alert('Please allow microphone access to use voice commands.');
+            }
+        }
+        
+        function stopListening() {
+            isListening = false;
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+            }
+            if (audioContext) {
+                audioContext.close();
+            }
+            
+            startBtn.style.display = 'inline-block';
+            stopBtn.style.display = 'none';
+            statusDiv.textContent = 'Ready to listen';
+            statusDiv.className = 'status ready';
+        }
+        
+        async function listenContinuously() {
+            while (isListening) {
+                await captureAndClassify();
+                await new Promise(resolve => setTimeout(resolve, 1500)); // Wait 1.5s between recordings
+            }
+        }
+        
+        async function captureAndClassify() {
+            const source = audioContext.createMediaStreamSource(mediaStream);
+            const analyser = audioContext.createAnalyser();
+            source.connect(analyser);
+            
+            analyser.fftSize = 2048;
+            const bufferLength = analyser.fftSize;
+            const dataArray = new Uint8Array(bufferLength);
+            
+            // Capture 1 second of audio
+            const sampleRate = audioContext.sampleRate;
+            const duration = 1.0; // seconds
+            const audioBuffer = [];
+            
+            const captureInterval = setInterval(() => {
+                analyser.getByteTimeDomainData(dataArray);
+                // Convert Uint8 (0-255) to float (-1 to 1)
+                const floatData = Array.from(dataArray).map(x => (x - 128) / 128.0);
+                audioBuffer.push(...floatData);
+            }, 50);
+            
+            await new Promise(resolve => setTimeout(resolve, duration * 1000));
+            clearInterval(captureInterval);
+            
+            // Send to backend for classification
+            statusDiv.textContent = '⚙️ Processing...';
+            statusDiv.className = 'status processing';
+            
+            try {
+                const response = await fetch('/api/classify', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        audio: audioBuffer.slice(0, sampleRate), // Send 1 second
+                        sample_rate: sampleRate
+                    })
+                });
+                
+                const result = await response.json();
+                displayResult(result, audioBuffer);
+                
+                statusDiv.textContent = '🎤 Listening... Say "UP" or "DOWN"';
+                statusDiv.className = 'status listening';
+                
+            } catch (error) {
+                console.error('Classification error:', error);
+                statusDiv.textContent = '❌ Error processing audio';
+                statusDiv.className = 'status ready';
+            }
+        }
+        
+        function displayResult(result, audioData) {
+            totalPredictions++;
+            
+            document.getElementById('predictionText').textContent = result.prediction;
+            document.getElementById('confidenceText').textContent = 
+                `Confidence: ${(result.confidence * 100).toFixed(1)}%`;
+            document.getElementById('processingTime').textContent = 
+                `${result.processing_time_ms} ms`;
+            document.getElementById('totalPredictions').textContent = totalPredictions;
+            
+            // Display features
+            const featureNames = ['Energy', 'Variance', 'Peak Freq (Hz)', 'Low Freq', 'High Freq'];
+            const featuresHTML = result.features.map((value, index) => `
+                <div class="feature-box">
+                    <div class="feature-label">${featureNames[index]}</div>
+                    <div class="feature-value">${value.toFixed(1)}</div>
+                </div>
+            `).join('');
+            document.getElementById('featuresDisplay').innerHTML = featuresHTML;
+            
+            // Visualize waveform
+            drawWaveform(audioData);
+            
+            // Visualize resonance spectrum
+            drawResonanceSpectrum(result.resonance_spectrum);
+            
+            // Scroll action (demo)
+            if (result.prediction === 'UP' && result.confidence > 0.6) {
+                window.scrollBy({ top: -100, behavior: 'smooth' });
+            } else if (result.prediction === 'DOWN' && result.confidence > 0.6) {
+                window.scrollBy({ top: 100, behavior: 'smooth' });
+            }
+        }
+        
+        function drawWaveform(audioData) {
+            const canvas = document.getElementById('waveformCanvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width = canvas.offsetWidth;
+            const height = canvas.height = 150;
+            
+            ctx.clearRect(0, 0, width, height);
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            
+            const step = Math.ceil(audioData.length / width);
+            for (let i = 0; i < width; i++) {
+                const x = i;
+                const y = height / 2 + (audioData[i * step] || 0) * height / 2;
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            
+            ctx.stroke();
+        }
+        
+        function drawResonanceSpectrum(spectrum) {
+            const canvas = document.getElementById('resonanceCanvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width = canvas.offsetWidth;
+            const height = canvas.height = 150;
+            
+            ctx.clearRect(0, 0, width, height);
+            
+            const modes = Object.keys(spectrum);
+            const values = Object.values(spectrum);
+            const maxValue = Math.max(...values);
+            
+            const barWidth = width / modes.length;
+            const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4'];
+            
+            modes.forEach((mode, index) => {
+                const barHeight = (values[index] / maxValue) * height * 0.8;
+                const x = index * barWidth;
+                const y = height - barHeight;
+                
+                ctx.fillStyle = colors[index % colors.length];
+                ctx.fillRect(x + 5, y, barWidth - 10, barHeight);
+                
+                // Label
+                ctx.fillStyle = '#333';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                const frequency = mode.split('_')[2];
+                ctx.fillText(frequency, x + barWidth / 2, height - 5);
+            });
+        }
+    </script>
+</body>
+</html>

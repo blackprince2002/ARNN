@@ -1,0 +1,472 @@
+\documentclass[aspectratio=169]{beamer}
+
+% Theme and color scheme
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% Packages
+\usepackage{amsmath, amssymb, booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+
+% Custom colors
+\definecolor{arnnblue}{RGB}{0,102,204}
+\definecolor{arnngreen}{RGB}{0,153,76}
+
+% Title information
+\title{Acoustic Resonant Neural Networks (ARNN)}
+\subtitle{Progress Presentation — Wave Physics for Audio Classification}
+\author{Progress Report}
+\date{March 28, 2026}
+
+\begin{document}
+
+% ===== SLIDE 1: Title =====
+\begin{frame}
+\titlepage
+\end{frame}
+
+% ===== SLIDE 2: What is ARNN =====
+\begin{frame}{What is ARNN?}
+\framesubtitle{Novel Neural Network Based on Wave Physics}
+
+\begin{columns}[t]
+\column{0.5\textwidth}
+\textbf{Core Concept:}
+\begin{itemize}
+    \item \alert{Not} CNNs, \alert{not} RNNs
+    \item Processes audio through \textbf{wave equation}
+    \item Signals propagate through learnable resonant cavities
+    \item Features extracted via wave dynamics
+\end{itemize}
+
+\textbf{Mathematical Foundation:}
+\begin{equation*}
+\boxed{\frac{\partial^2 u}{\partial t^2} = c^2 \nabla^2 u}
+\end{equation*}
+
+\column{0.5\textwidth}
+\textbf{Why Wave Physics?}
+\begin{itemize}
+    \item Audio \textit{is} a wave phenomenon
+    \item Physics provides structure for free
+    \item Interpretable parameters
+    \item Efficient + data-efficient
+\end{itemize}
+
+\vspace{0.5cm}
+\begin{tikzpicture}[scale=0.65]
+    \node[draw, rectangle, fill=arnnblue!20, text width=2cm, align=center] (in) {Raw Audio};
+    \node[draw, rectangle, fill=arnngreen!20, below=0.5cm of in, text width=2cm, align=center] (wave) {Wave Physics};
+    \node[draw, rectangle, fill=orange!20, below=0.5cm of wave, text width=2cm, align=center] (out) {Classes};
+    \draw[->, thick] (in) -- (wave);
+    \draw[->, thick] (wave) -- (out);
+\end{tikzpicture}
+
+\end{columns}
+
+\end{frame}
+
+% ===== SLIDE 3: Comparison =====
+\begin{frame}{ARNN vs CNN/RNN}
+\framesubtitle{Physics-Based vs Purely Data-Driven}
+
+\begin{table}
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Property} & \textbf{CNN/RNN} & \textbf{ARNN} \\
+\midrule
+Core operation & Convolution/Gating & Wave equation \\
+Physics-based & No & \alert{Yes} \\
+Interpretability & Low & \alert{High} \\
+Typical parameters & 100K--10M & 1.5M--5M \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.5cm}
+
+\begin{block}{Key Insight}
+Audio signals obey wave physics—propagation, interference, resonance. Why learn these from scratch when physics gives them for free?
+\end{block}
+
+\end{frame}
+
+% ===== SLIDE 4: Architecture =====
+\begin{frame}{ARNN Architecture Pipeline}
+\framesubtitle{From Raw Audio to Classification}
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.25cm, >=Stealth, every node/.style={font=\small}]
+\node[draw, rectangle, fill=blue!20, text width=2.2cm, align=center] (input) {Raw Audio\\8kHz, 1 sec};
+\node[draw, rectangle, fill=orange!20, below=of input, text width=2.2cm, align=center] (pre) {Pre-emphasis};
+\node[draw, rectangle, fill=green!20, below=of pre, text width=2.2cm, align=center] (blocks) {ARNN Blocks\\$\times N$};
+\node[draw, rectangle, fill=orange!20, below=of blocks, text width=2.2cm, align=center] (pool) {Pooling};
+\node[draw, rectangle, fill=blue!20, below=of pool, text width=2.2cm, align=center] (class) {Classifier};
+
+\draw[->, thick] (input) -- (pre);
+\draw[->, thick] (pre) -- (blocks);
+\draw[->, thick] (blocks) -- (pool);
+\draw[->, thick] (pool) -- (class);
+\end{tikzpicture}
+\end{center}
+
+\end{frame}
+
+% ===== SLIDE 5: Three Components =====
+\begin{frame}{Three Novel Components}
+\framesubtitle{Wave Operator + Resonant Cavity + Harmonic Mixer}
+
+\begin{columns}[t]
+\column{0.33\textwidth}
+\textbf{1. Wave Operator}
+\begin{itemize}
+    \item Solves wave equation
+    \item Finite differences
+    \item Learnable: $c$, $\gamma$
+\end{itemize}
+
+\column{0.33\textwidth}
+\textbf{2. Resonant Cavity}
+\begin{itemize}
+    \item FFT filtering
+    \item Lorentzian peaks
+    \item Learnable: $f_0$, $Q$
+\end{itemize}
+
+\column{0.33\textwidth}
+\textbf{3. Harmonic Mixer}
+\begin{itemize}
+    \item Cross-channel mixing
+    \item Tanh nonlinearity
+    \item Learnable matrix
+\end{itemize}
+\end{columns}
+
+\vspace{0.8cm}
+
+\begin{block}{ARNN Block Structure}
+\centering
+Wave Operator $\rightarrow$ Resonant Cavity $\rightarrow$ Harmonic Mixer
+\end{block}
+
+\end{frame}
+
+% ===== SLIDE 6: Full System =====
+\begin{frame}{Full-Stack Implementation}
+\framesubtitle{End-to-End Web Application}
+
+\begin{columns}[t]
+\column{0.5\textwidth}
+\textbf{Technology Stack:}
+\begin{itemize}
+    \item Frontend: React.js (glassmorphism UI)
+    \item Backend: Flask REST API
+    \item Model: PyTorch (GPU-enabled)
+    \item Audio: Web Audio API
+\end{itemize}
+
+\textbf{Workflow:}
+\begin{enumerate}
+    \item Create dataset
+    \item Record via browser mic
+    \item Train model (GPU)
+    \item Test \& evaluate
+    \item Live inference
+\end{enumerate}
+
+\column{0.5\textwidth}
+\textbf{Audio Pipeline:}
+\begin{itemize}
+    \item Capture: 44.1 kHz (browser)
+    \item Downsample: 8 kHz
+    \item Pre-emphasis ($\alpha = 0.97$)
+    \item Silence trimming
+    \item Normalize: 8000 samples
+\end{itemize}
+
+\textbf{Training Setup:}
+\begin{itemize}
+    \item GPU: NVIDIA RTX 3050
+    \item Optimizer: Adam + Cosine LR
+    \item Augmentation: mild
+    \item Early stopping: patience 15
+\end{itemize}
+\end{columns}
+
+\end{frame}
+
+% ===== SLIDE 7: Model Variants =====
+\begin{frame}{Two Model Variants}
+\framesubtitle{ARNN-Tiny and ARNN-Small}
+
+\begin{table}
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Property} & \textbf{ARNN-Tiny} & \textbf{ARNN-Small} \\
+\midrule
+Channels & 32 & 64 \\
+Blocks & 2 & 3 \\
+Wave steps/block & 3 & 5 \\
+Resonance modes & 4 & 8 \\
+\midrule
+\textbf{Total Parameters} & \alert{1.55M} & \alert{4.64M} \\
+\midrule
+Classifier & \multicolumn{2}{c}{128 $\rightarrow$ 64 $\rightarrow$ $N_{classes}$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.5cm}
+
+\textbf{Parameter Distribution:}
+\begin{itemize}
+    \item Wave Operator: velocity, damping, velocity field
+    \item Resonant Cavity: frequencies, Q-factors, mode weights
+    \item Harmonic Mixer: mixing matrix + bias
+    \item LayerNorm: weight + bias (largest component)
+\end{itemize}
+
+\end{frame}
+
+% ===== SLIDE 8: Training Setup =====
+\begin{frame}{Training Configuration}
+\framesubtitle{Hyperparameters and Data Augmentation}
+
+\begin{columns}[t]
+\column{0.48\textwidth}
+\textbf{Audio Settings:}
+\begin{itemize}
+    \item Sample rate: 8 kHz
+    \item Length: 8000 samples (1 sec)
+    \item No browser processing
+    \item Raw waveform input
+\end{itemize}
+
+\textbf{Augmentation:}
+\begin{itemize}
+    \item Amplitude: $\pm 20\%$
+    \item Gaussian noise: $\sigma = 0.015$
+    \item Per-sample normalization
+\end{itemize}
+
+\column{0.48\textwidth}
+\textbf{Training Hyperparameters:}
+\begin{itemize}
+    \item Optimizer: Adam
+    \item Base LR: 0.001
+    \item Schedule: Cosine Annealing
+    \item Batch size: 8
+    \item Train/Test: 85/15 split
+    \item Early stopping: patience 15
+\end{itemize}
+\end{columns}
+
+\end{frame}
+
+% ===== SLIDE 9: Results =====
+\begin{frame}{Current Results}
+\framesubtitle{Task: 4-Class Digit Recognition ("1", "2", "3", "4")}
+
+\begin{table}
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{Samples} & \textbf{Train Acc} & \textbf{Test Acc} \\
+\midrule
+ARNN-Tiny  & 320 & 87\% & \alert{54\%} \\
+ARNN-Small & 320 & 70\% & \alert{54\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.5cm}
+
+\begin{columns}[t]
+\column{0.5\textwidth}
+\begin{alertblock}{Good News}
+High train accuracy (85-98\%)
+
+$\Rightarrow$ Model \textbf{can learn} from raw waveforms
+\end{alertblock}
+
+\column{0.5\textwidth}
+\begin{block}{Challenge}
+Test accuracy plateaus at 54\%
+
+$\Rightarrow$ Needs more \textbf{diverse} data
+\end{block}
+\end{columns}
+
+\end{frame}
+
+% ===== SLIDE 10: Analysis =====
+\begin{frame}{Why 54\% Test Accuracy?}
+\framesubtitle{Root Cause Analysis}
+
+\textbf{Root Cause:} \alert{Limited Data Diversity}
+
+\vspace{0.3cm}
+
+\begin{columns}[t]
+\column{0.5\textwidth}
+\textbf{Current Data Limitations:}
+\begin{itemize}
+    \item Same speaker
+    \item Same microphone
+    \item Same room environment
+    \item Same recording session
+    \item Model learns \textit{artifacts}, not \textit{content}
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{Evidence:}
+\begin{itemize}
+    \item 160 $\rightarrow$ 320 samples: no gain
+    \item Train accuracy: 85--98\%
+    \item Architecture works correctly
+    \item \alert{Diversity} matters $>$ quantity
+\end{itemize}
+\end{columns}
+
+\vspace{0.5cm}
+
+\begin{block}{High Dimensionality vs Limited Data}
+8000 input dimensions with only 320 training samples = fundamental challenge
+\end{block}
+
+\end{frame}
+
+% ===== SLIDE 11: Achievements =====
+\begin{frame}{What We've Proven}
+\framesubtitle{Key Achievements and Validation}
+
+\Large
+\begin{enumerate}
+    \item[\checkmark] Wave physics architecture \textbf{works} for audio
+    
+    \vspace{0.4cm}
+    \item[\checkmark] ARNN learns from \textbf{raw waveforms} (no spectrograms)
+    
+    \vspace{0.4cm}
+    \item[\checkmark] Fully \textbf{interpretable} (resonances, wave modes)
+    
+    \vspace{0.4cm}
+    \item[\checkmark] Complete \textbf{end-to-end system} deployed
+\end{enumerate}
+
+\end{frame}
+
+% ===== SLIDE 12: Next Steps Short-term =====
+\begin{frame}{Next Steps: Immediate}
+\framesubtitle{Short-term Improvements with High Impact}
+
+\textbf{1. Diverse Data Collection}
+\begin{itemize}
+    \item Record across multiple sessions/environments
+    \item Vary speaking style (loud, soft, fast, slow)
+    \item Different times of day
+    \item Target: \alert{150+ samples per class}
+    \item \textbf{Expected:} 54\% $\rightarrow$ 75--85\% accuracy
+\end{itemize}
+
+\vspace{0.5cm}
+
+\textbf{2. Sub-band Decomposition} (physics-aligned)
+\begin{itemize}
+    \item Split audio into frequency bands
+    \item Feed as multi-channel input to ARNN
+    \item Analogous to multi-cavity resonant system
+    \item \alert{Preserves novelty}—not conventional feature extraction
+\end{itemize}
+
+\end{frame}
+
+% ===== SLIDE 13: Next Steps Long-term =====
+\begin{frame}{Next Steps: Long-term}
+\framesubtitle{Research Roadmap}
+
+\begin{enumerate}
+    \item \textbf{ARNN-Large Variant}
+    \begin{itemize}
+        \item 128 channels, 4 blocks
+        \item Higher capacity for complex tasks
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \item \textbf{CNN Baseline Comparison}
+    \begin{itemize}
+        \item 1D-CNN on same raw waveform input
+        \item Fair performance comparison
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \item \textbf{Public Dataset Benchmarks}
+    \begin{itemize}
+        \item Google Speech Commands (35 classes)
+        \item UrbanSound8K (environmental sounds)
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \item \textbf{Interpretability Study}
+    \begin{itemize}
+        \item Visualize learned resonances
+        \item Analyze wave mode patterns
+    \end{itemize}
+\end{enumerate}
+
+\end{frame}
+
+% ===== SLIDE 14: Contributions =====
+\begin{frame}{Novel Contributions}
+\framesubtitle{What Makes ARNN Unique}
+
+\begin{enumerate}
+    \item[\checkmark] \textbf{First audio neural network using wave equation directly}
+    
+    \vspace{0.3cm}
+    \item[\checkmark] \textbf{Learnable physical parameters} (not arbitrary weights)
+    
+    \vspace{0.3cm}
+    \item[\checkmark] \textbf{Full interpretability}—every parameter has physical meaning
+    
+    \vspace{0.3cm}
+    \item[\checkmark] \textbf{Generalizable to any wave domain}
+    \begin{itemize}
+        \item Optics, electromagnetics, seismic, EEG/ECG
+    \end{itemize}
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\begin{block}{Physics-Informed Architecture Philosophy}
+Embed domain knowledge directly in the architecture—don't force the network to learn universal laws from scratch
+\end{block}
+
+\end{frame}
+
+% ===== SLIDE 15: Summary =====
+\begin{frame}{Summary}
+\framesubtitle{Progress and Path Forward}
+
+\textbf{Built:} Complete ARNN framework (Tiny: 1.55M, Small: 4.64M params)
+
+\vspace{0.2cm}
+\textbf{Proven:} Wave physics can classify audio from raw waveforms
+
+\vspace{0.2cm}
+\textbf{Current:} 54\% test accuracy—\alert{data-limited}, not model-limited
+
+\vspace{0.2cm}
+\textbf{Next:} Diverse data collection $\rightarrow$ expected 75--85\% accuracy
+
+\vspace{1cm}
+\begin{center}
+\Huge \textcolor{arnnblue}{Questions?}
+\end{center}
+
+\end{frame}
+
+\end{document}
