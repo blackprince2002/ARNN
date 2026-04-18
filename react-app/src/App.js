@@ -21,7 +21,7 @@ function App() {
     epochs: 30,
     batch_size: 8,
     learning_rate: 0.001,
-    model_size: 'tiny',
+    model_size: 'v3_small',
     train_split: 0.8,
   });
   const [availableModels, setAvailableModels] = useState([]);
